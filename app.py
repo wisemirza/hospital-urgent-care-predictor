@@ -65,7 +65,7 @@ h1, h2, h3 {
     font-weight: 700;
     margin-bottom: 0.75rem;
     padding-bottom: 0.4rem;
-    border-bottom: 2px solid #EEF5FB;
+    border-bottom: 1px solid #E2E8F0;
 }
 
 /* Form widget labels */
@@ -92,9 +92,9 @@ div.stButton > button[kind="primary"]:hover {
     color: #FFFFFF !important;
 }
 
-/* Secondary quick-fill preset buttons in soft ice-blue */
+/* Secondary quick-fill preset buttons in clean minimal white */
 div.stButton > button[kind="secondary"] {
-    background-color: #EEF5FB !important;
+    background-color: #FFFFFF !important;
     color: #1B3A6B !important;
     border: 1px solid #CBD5E0 !important;
     border-radius: 6px !important;
@@ -105,50 +105,23 @@ div.stButton > button[kind="secondary"] {
 }
 
 div.stButton > button[kind="secondary"]:hover {
-    background-color: #E2EEF9 !important;
+    background-color: #F8FAFC !important;
     border-color: #2B6CB0 !important;
 }
 
-/* Result cards with solid left accent bars */
-.result-card-urgent {
-    background-color: #FFF5EB;
-    border-left: 6px solid #DD6B20;
-    border-radius: 6px;
-    padding: 20px 24px;
+/* Clean, borderless-background clinical result block */
+.result-block {
+    background-color: transparent;
+    padding: 1.4rem 0 1.25rem 0;
     margin-top: 1.25rem;
     margin-bottom: 1.5rem;
-}
-
-.result-card-non-urgent {
-    background-color: #EEF5FB;
-    border-left: 6px solid #2B6CB0;
-    border-radius: 6px;
-    padding: 20px 24px;
-    margin-top: 1.25rem;
-    margin-bottom: 1.5rem;
-}
-
-.result-label-urgent {
-    color: #DD6B20;
-    font-size: 0.85rem;
-    font-weight: 700;
-    text-transform: uppercase;
-    letter-spacing: 0.06em;
-    margin-bottom: 0.25rem;
-}
-
-.result-label-non-urgent {
-    color: #2B6CB0;
-    font-size: 0.85rem;
-    font-weight: 700;
-    text-transform: uppercase;
-    letter-spacing: 0.06em;
-    margin-bottom: 0.25rem;
+    border-top: 1px solid #E2E8F0;
+    border-bottom: 1px solid #E2E8F0;
 }
 
 .result-title {
     color: #1B3A6B;
-    font-size: 1.55rem;
+    font-size: 1.45rem;
     font-weight: 700;
     margin: 0;
     line-height: 1.25;
@@ -414,7 +387,7 @@ def plot_shap_factors(columns, shap_vals, patient_row):
     values = [float(val) for _, val in ranked]
     colors = ["#DD6B20" if val > 0 else "#2B6CB0" for val in values]
 
-    fig, ax = plt.subplots(figsize=(8.2, 4.0), dpi=150)
+    fig, ax = plt.subplots(figsize=(9.6, 4.0), dpi=150, layout="constrained")
     fig.patch.set_facecolor("#FFFFFF")
     ax.set_facecolor("#FFFFFF")
 
@@ -426,7 +399,7 @@ def plot_shap_factors(columns, shap_vals, patient_row):
 
     # Add generous horizontal limits so value annotations sit cleanly inside the frame
     max_abs = max((abs(v) for v in values), default=0.05)
-    pad = max(max_abs * 0.32, 0.02)
+    pad = max(max_abs * 0.28, 0.025)
     min_x = min(min(values), 0.0) - pad
     max_x = max(max(values), 0.0) + pad
     ax.set_xlim(min_x, max_x)
@@ -466,8 +439,8 @@ def plot_shap_factors(columns, shap_vals, patient_row):
     # Remove top and right chart borders for a flat, clean look
     ax.spines["top"].set_visible(False)
     ax.spines["right"].set_visible(False)
-    ax.spines["left"].set_color("#CBD5E0")
-    ax.spines["bottom"].set_color("#CBD5E0")
+    ax.spines["left"].set_color("#E2E8F0")
+    ax.spines["bottom"].set_color("#E2E8F0")
 
     legend_handles = [
         Patch(facecolor="#DD6B20", label="Pushes Urgency UP"),
@@ -475,14 +448,13 @@ def plot_shap_factors(columns, shap_vals, patient_row):
     ]
     ax.legend(
         handles=legend_handles,
-        loc="upper right",
-        frameon=True,
-        facecolor="#FFFFFF",
-        edgecolor="#E2E8F0",
-        fontsize=8.5,
+        loc="upper left",
+        bbox_to_anchor=(1.02, 1.0),
+        borderaxespad=0.0,
+        frameon=False,
+        fontsize=8.8,
     )
 
-    plt.tight_layout()
     st.pyplot(fig, width="stretch")
     plt.close(fig)
 
@@ -564,9 +536,8 @@ if st.session_state["show_prediction"]:
     if prob_urgent >= 0.50:
         st.markdown(
             f"""
-            <div class="result-card-urgent">
-                <div class="result-label-urgent">Triage Assessment</div>
-                <p class="result-title">URGENT CARE RECOMMENDED</p>
+            <div class="result-block">
+                <p class="result-title">Urgent Care Recommended</p>
                 <div class="result-metric-urgent">{prob_urgent * 100:.1f}% Urgent Probability</div>
                 <p class="result-subtext">
                     The model estimates a high likelihood that this patient needs urgent clinical attention.
@@ -578,12 +549,11 @@ if st.session_state["show_prediction"]:
     else:
         st.markdown(
             f"""
-            <div class="result-card-non-urgent">
-                <div class="result-label-non-urgent">Triage Assessment</div>
-                <p class="result-title">NON-URGENT</p>
+            <div class="result-block">
+                <p class="result-title">Non-Urgent Care Recommended</p>
                 <div class="result-metric-non-urgent">{prob_non_urgent * 100:.1f}% Non-Urgent Confidence</div>
                 <p class="result-subtext">
-                    Estimated probability of Urgent care: {prob_urgent * 100:.1f}%. Standard triage workflow recommended.
+                    Estimated urgent probability: {prob_urgent * 100:.1f}%. Standard triage workflow recommended.
                 </p>
             </div>
             """,
